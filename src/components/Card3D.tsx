@@ -26,6 +26,7 @@ const SUBTYPE_BADGE: Record<string, { label: string; style: string }> = {
   RULE: { label: 'LUẬT BÀI VUA', style: 'bg-yellow-500/25 text-yellow-200 border-yellow-400/40' },
   SPECIAL: { label: 'QUYỀN NĂNG BÍ ẨN', style: 'bg-rose-500/30 text-rose-200 border-rose-400/50' },
   FLIRT: { label: '💘 SKINSHIP · THẢ THÍNH', style: 'bg-pink-500/30 text-pink-200 border-pink-400/50' },
+  TROLL: { label: '🤡 TROLL · CÀ KHỊA', style: 'bg-lime-500/25 text-lime-200 border-lime-400/45' },
 };
 
 export const Card3D: React.FC<Card3DProps> = ({

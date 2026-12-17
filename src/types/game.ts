@@ -6,12 +6,14 @@ export type DeckId =
   | 'MOST_LIKELY'
   | 'KINGS_CUP'
   | 'MYSTERY_CARD'
-  | 'SPICY_FLIRTY';
+  | 'SPICY_FLIRTY'
+  | 'TROLL_MEME';
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Extreme';
 
 export type CardCategory =
   | 'Hài hước'
+  | 'Cà khịa'
   | 'Cá nhân'
   | 'Tình bạn'
   | 'Tình cảm'
@@ -24,7 +26,15 @@ export type CardCategory =
   | 'Bí ẩn'
   | 'Luật Vua';
 
-export type CardSubType = 'TRUTH' | 'DARE' | 'DRINK' | 'RULE' | 'VOTE' | 'SPECIAL' | 'FLIRT';
+export type CardSubType =
+  | 'TRUTH'
+  | 'DARE'
+  | 'DRINK'
+  | 'RULE'
+  | 'VOTE'
+  | 'SPECIAL'
+  | 'FLIRT'
+  | 'TROLL';
 
 export interface GameCard {
   id: string;

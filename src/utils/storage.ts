@@ -5,7 +5,7 @@ const KEYS = {
   CUSTOM_CARDS: 'sip_dare_custom_cards_v1',
   PLAYERS: 'sip_dare_players_v1',
   SOUND: 'sip_dare_sound_v1',
-  PREFS: 'sip_dare_prefs_v2',
+  PREFS: 'sip_dare_prefs_v3',
   HIDE_DECK_8: 'sip_dare_hide_d8_v1',
 };
 

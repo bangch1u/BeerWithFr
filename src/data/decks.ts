@@ -105,6 +105,19 @@ export const GAME_DECKS: GameDeckMeta[] = [
     accentText: 'text-pink-300',
     badgeBg: 'bg-pink-500/25 text-pink-200 border-pink-400/45',
   },
+  {
+    id: 'TROLL_MEME',
+    number: '09',
+    name: 'Troll & Roast',
+    viName: 'Troll & Khịa Bàn Nhậu',
+    tagline: 'Cười sặc mồi · Gài bẫy, check var, vô tri',
+    description: 'Chuyên trị hội bạn lầy: gài bẫy ngôn từ, check var báo thức & pin điện thoại, đóng vai vô tri và những pha cà khịa đi vào lòng đất!',
+    emoji: '🤡',
+    gradient: 'from-lime-500 via-emerald-500 to-teal-500',
+    borderGlow: 'shadow-[0_0_28px_rgba(132,204,22,0.4)] border-lime-400/50',
+    accentText: 'text-lime-300',
+    badgeBg: 'bg-lime-500/20 text-lime-200 border-lime-400/45',
+  },
 ];
 
 export const DECK_MAP: Record<string, GameDeckMeta> = Object.fromEntries(

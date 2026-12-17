@@ -170,7 +170,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {visibleDecks.map((deck) => (
+          {visibleDecks.map((deck, idx) => (
             <button
               key={deck.id}
               type="button"
@@ -185,7 +185,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-xs font-bold tracking-widest text-white/40">
-                    DECK {deck.number}
+                    DECK {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${deck.badgeBg}`}
