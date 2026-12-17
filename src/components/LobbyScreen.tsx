@@ -160,19 +160,19 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-2xl flex-col px-4 pb-28 pt-5 sm:px-6">
       {/* Header */}
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/15 px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/15 px-3 sm:px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
-          Trang chủ
+          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Trang chủ</span>
         </button>
 
         <h1
           onClick={handleSecretTitleTap}
-          className="text-base font-extrabold text-white select-none cursor-default"
+          className="min-w-0 truncate text-center text-sm sm:text-base font-extrabold text-white select-none cursor-default"
         >
           Thiết Lập Phòng Chơi
         </h1>
@@ -180,31 +180,31 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         <button
           type="button"
           onClick={onOpenCustomCards}
-          className="inline-flex items-center gap-1 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3 py-1.5 text-xs font-bold text-fuchsia-200 hover:bg-fuchsia-500/25 transition cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-fuchsia-200 hover:bg-fuchsia-500/25 transition cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          +Thẻ ({customCardsCount})
+          <span>+Thẻ ({customCardsCount})</span>
         </button>
       </header>
 
       {/* Step 1: Players */}
-      <section className="mt-6 rounded-3xl border border-white/10 bg-[#140c29]/90 p-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-cyan-300" />
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">
+      <section className="mt-5 sm:mt-6 rounded-3xl border border-white/10 bg-[#140c29]/90 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Users className="w-4 h-4 shrink-0 text-cyan-300" />
+            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
               1. Danh sách người chơi ({players.length})
             </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {players.length === 0 ? (
               <button
                 type="button"
                 onClick={onAddQuickGroup}
                 className="text-xs font-bold text-cyan-300 hover:underline cursor-pointer"
               >
-                + Thêm mẫu 4 người
+                + Mẫu 4 người
               </button>
             ) : (
               <button
@@ -222,21 +222,22 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           Nhập tên & chụp nhanh 1 tấm chân dung lầy lội để hiển thị mặt lên từng lá bài khi đến lượt!
         </p>
 
-        <form onSubmit={handleAdd} className="mt-3.5 flex gap-2">
+        <form onSubmit={handleAdd} className="mt-3.5 flex items-center gap-2">
           <input
             type="text"
             maxLength={24}
-            placeholder="Nhập tên chiến hữu (VD: Minh, Thảo...)"
+            placeholder="Nhập tên chiến hữu..."
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
-            className="flex-1 rounded-2xl border border-white/15 bg-[#1d1238] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-fuchsia-400 focus:outline-none"
+            className="min-w-0 flex-1 rounded-2xl border border-white/15 bg-[#1d1238] px-3.5 sm:px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-fuchsia-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 active:scale-95 px-4 py-3 text-sm font-extrabold text-white shadow-[0_0_18px_rgba(217,70,239,0.35)] transition cursor-pointer shrink-0"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 active:scale-95 px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-extrabold text-white shadow-[0_0_18px_rgba(217,70,239,0.35)] transition cursor-pointer"
           >
-            <Camera className="w-4 h-4" />
-            <span>Chụp & Thêm</span>
+            <Camera className="w-4 h-4 shrink-0" />
+            <span className="sm:hidden">Thêm</span>
+            <span className="hidden sm:inline">Chụp &amp; Thêm</span>
           </button>
         </form>
 
