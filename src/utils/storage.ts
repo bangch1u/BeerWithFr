@@ -6,6 +6,7 @@ const KEYS = {
   PLAYERS: 'sip_dare_players_v1',
   SOUND: 'sip_dare_sound_v1',
   PREFS: 'sip_dare_prefs_v2',
+  HIDE_DECK_8: 'sip_dare_hide_d8_v1',
 };
 
 export interface SavedPrefs {
@@ -100,6 +101,22 @@ export function loadPrefs(): SavedPrefs {
 export function savePrefs(prefs: SavedPrefs): void {
   try {
     localStorage.setItem(KEYS.PREFS, JSON.stringify(prefs));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadHideDeck8(): boolean {
+  try {
+    return localStorage.getItem(KEYS.HIDE_DECK_8) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHideDeck8(hidden: boolean): void {
+  try {
+    localStorage.setItem(KEYS.HIDE_DECK_8, String(hidden));
   } catch {
     // ignore
   }

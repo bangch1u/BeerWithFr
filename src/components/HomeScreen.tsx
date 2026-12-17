@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Zap, Users, Sparkles, Volume2, VolumeX, ShieldCheck, Play } from 'lucide-react';
-import { DeckId } from '../types/game';
-import { GAME_DECKS } from '../data/decks';
+import { DeckId, GameDeckMeta } from '../types/game';
 
 interface HomeScreenProps {
+  visibleDecks: GameDeckMeta[];
+  isDeck8Hidden: boolean;
+  onSecretToggleDeck8: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onQuickPlayAll: () => void;
@@ -16,6 +18,9 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  visibleDecks,
+  isDeck8Hidden,
+  onSecretToggleDeck8,
   soundEnabled,
   onToggleSound,
   onQuickPlayAll,
@@ -26,13 +31,38 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   customCardsCount,
   deckCardCounts,
 }) => {
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
+
+  // Nút bí mật: chạm 3 lần liên tiếp vào icon 🍻 trong 1.2 giây để Ẩn / Hiện Deck 8
+  const handleSecretLogoTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) {
+      window.clearTimeout(tapTimerRef.current);
+    }
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      onSecretToggleDeck8();
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+    }, 1200);
+  };
+
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-4xl flex-col px-4 pb-12 pt-5 sm:px-6">
       {/* Top Bar */}
       <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500 to-orange-500 text-xl shadow-[0_0_20px_rgba(217,70,239,0.45)]">
+        <div className="flex items-center gap-2.5 select-none">
+          <div
+            onClick={handleSecretLogoTap}
+            className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500 to-orange-500 text-xl shadow-[0_0_20px_rgba(217,70,239,0.45)] cursor-pointer active:scale-95 transition"
+          >
             🍻
+            {!isDeck8Hidden && (
+              <span className="pointer-events-none absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-pink-200/80" />
+            )}
           </div>
           <div>
             <span className="font-display text-base font-black tracking-tight text-white">
@@ -91,7 +121,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-white/70 leading-relaxed">
           Bộ bài tiệc tùng & bàn nhậu trực tuyến với <strong className="text-white">{totalCardsCount} lá bài</strong> từ{' '}
-          <strong className="text-fuchsia-300">{GAME_DECKS.length} chế độ chơi</strong>: Thật hay Thách, Uống hay Thách, Thả Thính &amp; Skinship, King&apos;s Cup &amp; Lá Bài Bí Ẩn.
+          <strong className="text-fuchsia-300">{visibleDecks.length} chế độ chơi</strong>:{' '}
+          {isDeck8Hidden
+            ? 'Thật hay Thách, Uống hay Thách, Tôi Chưa Từng, King\'s Cup & Lá Bài Bí Ẩn.'
+            : 'Thật hay Thách, Uống hay Thách, Thả Thính & Skinship, King\'s Cup & Lá Bài Bí Ẩn.'}
         </p>
 
         {/* Primary Action CTAs */}
@@ -102,7 +135,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="group relative flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-orange-500 px-8 py-4 text-base font-black text-white shadow-[0_0_32px_rgba(236,72,153,0.5)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
           >
             <Zap className="w-5 h-5 fill-current" />
-            <span>CHƠI NGAY (TRỘN {GAME_DECKS.length} BỘ)</span>
+            <span>CHƠI NGAY (TRỘN {visibleDecks.length} BỘ)</span>
           </button>
 
           <button
@@ -121,7 +154,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-white">
-              {GAME_DECKS.length} Bộ Bài Tiệc Tùng Đỉnh Nhất
+              {visibleDecks.length} Bộ Bài Tiệc Tùng Đỉnh Nhất
             </h2>
             <p className="text-xs text-white/55">
               Chạm vào bộ bài bất kỳ để vào bàn bốc ngay chế độ đó
@@ -137,7 +170,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {GAME_DECKS.map((deck) => (
+          {visibleDecks.map((deck) => (
             <button
               key={deck.id}
               type="button"

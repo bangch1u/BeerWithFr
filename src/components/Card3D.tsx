@@ -10,6 +10,10 @@ interface Card3DProps {
   onFlip: () => void;
   currentPlayerName?: string;
   currentPlayerAvatar?: string;
+  currentPlayerPhoto?: string;
+  revealedPlayerName?: string;
+  revealedPlayerAvatar?: string;
+  revealedPlayerPhoto?: string;
   remainingCount: number;
   totalPoolCount: number;
 }
@@ -30,6 +34,10 @@ export const Card3D: React.FC<Card3DProps> = ({
   onFlip,
   currentPlayerName,
   currentPlayerAvatar,
+  currentPlayerPhoto,
+  revealedPlayerName,
+  revealedPlayerAvatar,
+  revealedPlayerPhoto,
   remainingCount,
   totalPoolCount,
 }) => {
@@ -38,18 +46,22 @@ export const Card3D: React.FC<Card3DProps> = ({
   const subBadge = card?.subType ? SUBTYPE_BADGE[card.subType] : null;
   const isRedSuit = card?.pokerSuit === '♥' || card?.pokerSuit === '♦';
 
+  const frontName = revealedPlayerName ?? currentPlayerName;
+  const frontAvatar = revealedPlayerAvatar ?? currentPlayerAvatar;
+  const frontPhoto = revealedPlayerPhoto ?? currentPlayerPhoto;
+
   return (
     <div className="relative mx-auto w-full max-w-[370px] sm:max-w-[400px] select-none">
       {/* Stacked Deck Depth Cards underneath when face-down */}
       {!isFlipped && (
         <>
-          <div className="pointer-events-none absolute inset-x-5 top-3 h-[440px] sm:h-[465px] rounded-[2rem] border border-fuchsia-500/20 bg-[#170e2e]/80 translate-y-3 scale-[0.95] transition-all" />
-          <div className="pointer-events-none absolute inset-x-2.5 top-1.5 h-[440px] sm:h-[465px] rounded-[2rem] border border-fuchsia-500/30 bg-[#1c1138]/90 translate-y-1.5 scale-[0.975] transition-all" />
+          <div className="pointer-events-none absolute inset-x-5 top-3 h-[465px] sm:h-[490px] rounded-[2rem] border border-fuchsia-500/20 bg-[#170e2e]/80 translate-y-3 scale-[0.95] transition-all" />
+          <div className="pointer-events-none absolute inset-x-2.5 top-1.5 h-[465px] sm:h-[490px] rounded-[2rem] border border-fuchsia-500/30 bg-[#1c1138]/90 translate-y-1.5 scale-[0.975] transition-all" />
         </>
       )}
 
       {/* 3D Perspective Container */}
-      <div className="perspective-1200 w-full h-[445px] sm:h-[470px]">
+      <div className="perspective-1200 w-full h-[470px] sm:h-[495px]">
         <div
           onClick={() => {
             if (!isFlipped) onFlip();
@@ -82,19 +94,35 @@ export const Card3D: React.FC<Card3DProps> = ({
                 SIP & DARE · PARTY DECK
               </div>
 
-              {/* Center Emblem */}
+              {/* Center Emblem / Player Portrait on Card Back */}
               <div className="z-10 flex flex-col items-center text-center animate-float-slow">
-                <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl bg-gradient-to-br from-fuchsia-500/30 via-purple-600/25 to-amber-500/30 border border-white/20 shadow-[0_0_35px_rgba(217,70,239,0.4)]">
-                  <span className="text-6xl drop-shadow">🃏</span>
-                </div>
+                {currentPlayerPhoto ? (
+                  <div className="relative">
+                    <div className="h-32 w-32 rounded-[1.85rem] bg-gradient-to-br from-fuchsia-400 via-pink-500 to-amber-400 p-[3px] shadow-[0_0_40px_rgba(236,72,153,0.55)]">
+                      <img
+                        src={currentPlayerPhoto}
+                        alt={currentPlayerName || 'Player'}
+                        className="h-full w-full rounded-[calc(1.85rem-3px)] object-cover"
+                      />
+                    </div>
+                    <span className="absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-2xl border border-white/25 bg-[#1a1033] text-xl shadow-lg">
+                      🃏
+                    </span>
+                  </div>
+                ) : (
+                  <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl bg-gradient-to-br from-fuchsia-500/30 via-purple-600/25 to-amber-500/30 border border-white/20 shadow-[0_0_35px_rgba(217,70,239,0.4)]">
+                    <span className="text-6xl drop-shadow">🃏</span>
+                  </div>
+                )}
 
                 {currentPlayerName ? (
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <p className="text-xs font-medium uppercase tracking-widest text-white/55">
                       Đến lượt bốc của
                     </p>
                     <p className="mt-1 text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-300 via-white to-amber-300">
-                      {currentPlayerAvatar} {currentPlayerName}
+                      {!currentPlayerPhoto && `${currentPlayerAvatar} `}
+                      {currentPlayerName}
                     </p>
                   </div>
                 ) : (
@@ -166,6 +194,31 @@ export const Card3D: React.FC<Card3DProps> = ({
                     </span>
                   </div>
                 </div>
+
+                {/* Player Spotlight Strip on Revealed Card */}
+                {frontName && (
+                  <div className="z-10 mt-3 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.07] px-3 py-2">
+                    {frontPhoto ? (
+                      <img
+                        src={frontPhoto}
+                        alt={frontName}
+                        className="h-11 w-11 shrink-0 rounded-xl object-cover ring-2 ring-fuchsia-400/80 shadow-[0_0_15px_rgba(236,72,153,0.4)]"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/20 text-xl">
+                        {frontAvatar}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">
+                        Người nhận lá bài này
+                      </p>
+                      <p className="truncate text-sm font-black text-white">
+                        {frontName}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Main Mission Body */}
                 <div className="z-10 my-auto flex flex-col justify-center py-2">

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { X, Plus, Trash2, Sparkles } from 'lucide-react';
-import { CardCategory, DeckId, Difficulty, GameCard } from '../types/game';
-import { GAME_DECKS } from '../data/decks';
+import { CardCategory, DeckId, Difficulty, GameCard, GameDeckMeta } from '../types/game';
 
 interface CustomCardModalProps {
+  visibleDecks: GameDeckMeta[];
   isOpen: boolean;
   onClose: () => void;
   customCards: GameCard[];
@@ -27,6 +27,7 @@ const CATEGORIES: CardCategory[] = [
 const DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard', 'Extreme'];
 
 export const CustomCardModal: React.FC<CustomCardModalProps> = ({
+  visibleDecks,
   isOpen,
   onClose,
   customCards,
@@ -98,7 +99,7 @@ export const CustomCardModal: React.FC<CustomCardModalProps> = ({
                   onChange={(e) => setDeckId(e.target.value as DeckId)}
                   className="w-full rounded-xl border border-white/15 bg-[#1d1236] px-3 py-2.5 text-sm text-white focus:border-fuchsia-400 focus:outline-none"
                 >
-                  {GAME_DECKS.map((d) => (
+                  {visibleDecks.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.emoji} {d.viName}
                     </option>

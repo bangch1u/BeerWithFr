@@ -10,15 +10,17 @@ import {
 } from './types/game';
 import { DEFAULT_CARDS } from './data/cards';
 import { DECK_MAP, GAME_DECKS } from './data/decks';
-import { drawNextUniqueCard, filterPool } from './utils/deckEngine';
+import { drawNextUniqueCard, filterPool, shuffleCards } from './utils/deckEngine';
 import { soundFX } from './utils/sound';
 import {
   loadCustomCards,
+  loadHideDeck8,
   loadPlayers,
   loadPrefs,
   loadSoundSetting,
   pickAvatar,
   saveCustomCards,
+  saveHideDeck8,
   savePlayers,
   savePrefs,
   saveSoundSetting,
@@ -40,6 +42,7 @@ export const App: React.FC = () => {
   });
 
   const [customCards, setCustomCards] = useState<GameCard[]>(() => loadCustomCards());
+  const [isDeck8Hidden, setIsDeck8Hidden] = useState<boolean>(() => loadHideDeck8());
   const [players, setPlayers] = useState<Player[]>(() => loadPlayers());
   const [selectedDecks, setSelectedDecks] = useState<DeckId[]>(initialPrefs.selectedDecks);
   const [selectedDifficulties, setSelectedDifficulties] = useState<Difficulty[]>(
@@ -51,6 +54,7 @@ export const App: React.FC = () => {
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [usedCardIds, setUsedCardIds] = useState<Set<string>>(() => new Set());
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState<number>(0);
+  const [revealedPlayer, setRevealedPlayer] = useState<Player | null>(null);
   const [turnDirection, setTurnDirection] = useState<1 | -1>(1);
   const [reshuffleBanner, setReshuffleBanner] = useState<boolean>(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -72,10 +76,21 @@ export const App: React.FC = () => {
     savePrefs({ selectedDecks, selectedDifficulties });
   }, [selectedDecks, selectedDifficulties]);
 
-  const allCards = useMemo(
-    () => [...DEFAULT_CARDS, ...customCards],
-    [customCards]
+  const visibleDecks = useMemo(
+    () =>
+      isDeck8Hidden
+        ? GAME_DECKS.filter((d) => d.id !== 'SPICY_FLIRTY')
+        : GAME_DECKS,
+    [isDeck8Hidden]
   );
+
+  const allCards = useMemo(() => {
+    const merged = [...DEFAULT_CARDS, ...customCards];
+    if (isDeck8Hidden) {
+      return merged.filter((c) => c.deckId !== 'SPICY_FLIRTY');
+    }
+    return merged;
+  }, [customCards, isDeck8Hidden]);
 
   const deckCardCounts = useMemo(() => {
     const counts = {} as Record<DeckId, number>;
@@ -86,10 +101,34 @@ export const App: React.FC = () => {
     return counts;
   }, [allCards]);
 
+  const effectiveSelectedDecks = useMemo(() => {
+    const filtered = isDeck8Hidden
+      ? selectedDecks.filter((id) => id !== 'SPICY_FLIRTY')
+      : selectedDecks;
+    return filtered.length > 0 ? filtered : [visibleDecks[0].id];
+  }, [selectedDecks, isDeck8Hidden, visibleDecks]);
+
   const activePool = useMemo(
-    () => filterPool(allCards, selectedDecks, selectedDifficulties),
-    [allCards, selectedDecks, selectedDifficulties]
+    () => filterPool(allCards, effectiveSelectedDecks, selectedDifficulties),
+    [allCards, effectiveSelectedDecks, selectedDifficulties]
   );
+
+  const handleSecretToggleDeck8 = () => {
+    setIsDeck8Hidden((prev) => {
+      const nextHidden = !prev;
+      saveHideDeck8(nextHidden);
+      soundFX.vibrate(20);
+      soundFX.playTick();
+      if (!nextHidden) {
+        // Khi mở khóa lại Deck 8 thì tự động bật Deck 8 vào danh sách đang chọn
+        setSelectedDecks((curr) =>
+          curr.includes('SPICY_FLIRTY') ? curr : [...curr, 'SPICY_FLIRTY']
+        );
+      }
+      setUsedCardIds(new Set());
+      return nextHidden;
+    });
+  };
 
   const handleToggleSound = () => {
     setSoundEnabled((prev) => {
@@ -102,18 +141,28 @@ export const App: React.FC = () => {
   };
 
   // Player management
-  const handleAddPlayer = (name: string) => {
+  const handleAddPlayer = (name: string, photoUrl?: string) => {
     setPlayers((prev) => [
       ...prev,
       {
         id: `P_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name,
         avatar: pickAvatar(prev.length),
+        photoUrl,
         completedCount: 0,
         drinkCount: 0,
         skipCount: 0,
       },
     ]);
+  };
+
+  const handleUpdatePlayerPhoto = (id: string, photoUrl: string) => {
+    setPlayers((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, photoUrl } : p))
+    );
+    setRevealedPlayer((prev) =>
+      prev && prev.id === id ? { ...prev, photoUrl } : prev
+    );
   };
 
   const handleRemovePlayer = (id: string) => {
@@ -145,11 +194,28 @@ export const App: React.FC = () => {
     setCurrentPlayerIndex(0);
   };
 
+  const handleShufflePlayersOrder = (): Player | null => {
+    if (players.length < 2) return players[0] || null;
+    const shuffled = shuffleCards(players);
+    setPlayers(shuffled);
+    setCurrentPlayerIndex(0);
+    confetti({
+      particleCount: 35,
+      spread: 55,
+      origin: { y: 0.45 },
+      colors: ['#fbbf24', '#e879f9', '#22d3ee'],
+    });
+    return shuffled[0];
+  };
+
   // Deck & Difficulty Filters
   const handleToggleDeck = (id: DeckId) => {
     setSelectedDecks((prev) => {
+      const visibleSelected = prev.filter((d) =>
+        visibleDecks.some((vd) => vd.id === d)
+      );
       if (prev.includes(id)) {
-        return prev.length > 1 ? prev.filter((d) => d !== id) : prev;
+        return visibleSelected.length > 1 ? prev.filter((d) => d !== id) : prev;
       }
       return [...prev, id];
     });
@@ -157,7 +223,7 @@ export const App: React.FC = () => {
   };
 
   const handleSelectAllDecks = () => {
-    setSelectedDecks(GAME_DECKS.map((d) => d.id));
+    setSelectedDecks(visibleDecks.map((d) => d.id));
     setUsedCardIds(new Set());
   };
 
@@ -196,7 +262,7 @@ export const App: React.FC = () => {
 
   const handleQuickPlayAll = () => {
     startTableSession(
-      GAME_DECKS.map((d) => d.id),
+      visibleDecks.map((d) => d.id),
       ['Easy', 'Medium', 'Hard', 'Extreme']
     );
   };
@@ -243,6 +309,9 @@ export const App: React.FC = () => {
 
     if (!card) return;
 
+    const activePlayer =
+      players.length > 0 ? players[currentPlayerIndex % players.length] : null;
+    setRevealedPlayer(activePlayer);
     setCurrentCard(card);
     setUsedCardIds(nextUsedIds);
     setReshuffleBanner(reshuffled);
@@ -327,6 +396,9 @@ export const App: React.FC = () => {
         currentCard?.id
       );
       if (!card) return;
+      const activePlayer =
+        players.length > 0 ? players[currentPlayerIndex % players.length] : null;
+      setRevealedPlayer(activePlayer);
       setCurrentCard(card);
       setUsedCardIds(nextUsedIds);
       setReshuffleBanner(reshuffled);
@@ -353,6 +425,9 @@ export const App: React.FC = () => {
     <div className="min-h-[100dvh] w-full text-white">
       {screen === 'HOME' && (
         <HomeScreen
+          visibleDecks={visibleDecks}
+          isDeck8Hidden={isDeck8Hidden}
+          onSecretToggleDeck8={handleSecretToggleDeck8}
           soundEnabled={soundEnabled}
           onToggleSound={handleToggleSound}
           onQuickPlayAll={handleQuickPlayAll}
@@ -367,18 +442,22 @@ export const App: React.FC = () => {
 
       {screen === 'LOBBY' && (
         <LobbyScreen
+          visibleDecks={visibleDecks}
+          onSecretToggleDeck8={handleSecretToggleDeck8}
           players={players}
           onAddPlayer={handleAddPlayer}
+          onUpdatePlayerPhoto={handleUpdatePlayerPhoto}
           onRemovePlayer={handleRemovePlayer}
+          onShufflePlayersOrder={handleShufflePlayersOrder}
           onAddQuickGroup={handleAddQuickGroup}
           onClearPlayers={handleClearPlayers}
-          selectedDecks={selectedDecks}
+          selectedDecks={effectiveSelectedDecks}
           onToggleDeck={handleToggleDeck}
           onSelectAllDecks={handleSelectAllDecks}
           selectedDifficulties={selectedDifficulties}
           onToggleDifficulty={handleToggleDifficulty}
           matchingCardsCount={activePool.length}
-          onStartGame={() => startTableSession(selectedDecks)}
+          onStartGame={() => startTableSession(effectiveSelectedDecks)}
           onBackHome={() => setScreen('HOME')}
           onOpenCustomCards={() => setIsCustomModalOpen(true)}
           customCardsCount={customCards.length}
@@ -397,6 +476,7 @@ export const App: React.FC = () => {
           onForceReshuffle={handleForceReshuffle}
           players={players}
           currentPlayerIndex={currentPlayerIndex}
+          revealedPlayer={revealedPlayer}
           turnDirection={turnDirection}
           onToggleDirection={() => setTurnDirection((d) => (d === 1 ? -1 : 1))}
           onSelectPlayerTurn={(idx) => setCurrentPlayerIndex(idx)}
@@ -418,6 +498,7 @@ export const App: React.FC = () => {
       )}
 
       <CustomCardModal
+        visibleDecks={visibleDecks}
         isOpen={isCustomModalOpen}
         onClose={() => setIsCustomModalOpen(false)}
         customCards={customCards}

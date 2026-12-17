@@ -26,6 +26,7 @@ interface GameTableScreenProps {
   onForceReshuffle: () => void;
   players: Player[];
   currentPlayerIndex: number;
+  revealedPlayer: Player | null;
   turnDirection: 1 | -1;
   onToggleDirection: () => void;
   onSelectPlayerTurn: (index: number) => void;
@@ -50,6 +51,7 @@ export const GameTableScreen: React.FC<GameTableScreenProps> = ({
   onForceReshuffle,
   players,
   currentPlayerIndex,
+  revealedPlayer,
   turnDirection,
   onToggleDirection,
   onSelectPlayerTurn,
@@ -156,13 +158,21 @@ export const GameTableScreen: React.FC<GameTableScreenProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => onSelectPlayerTurn(idx)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border pl-1.5 pr-3 py-1 text-xs font-bold transition cursor-pointer ${
                       isTurn
-                        ? 'border-fuchsia-400 bg-gradient-to-r from-fuchsia-600/80 to-pink-600/80 text-white shadow-[0_0_16px_rgba(217,70,239,0.5)] scale-105'
+                        ? 'border-fuchsia-400 bg-gradient-to-r from-fuchsia-600/85 to-pink-600/85 text-white shadow-[0_0_16px_rgba(217,70,239,0.5)] scale-105'
                         : 'border-white/10 bg-white/[0.04] text-white/55 hover:text-white'
                     }`}
                   >
-                    <span>{p.avatar}</span>
+                    {p.photoUrl ? (
+                      <img
+                        src={p.photoUrl}
+                        alt={p.name}
+                        className="h-5 w-5 rounded-full object-cover ring-1 ring-white/40"
+                      />
+                    ) : (
+                      <span className="pl-1">{p.avatar}</span>
+                    )}
                     <span>{p.name}</span>
                   </button>
                 );
@@ -192,13 +202,17 @@ export const GameTableScreen: React.FC<GameTableScreenProps> = ({
       </div>
 
       {/* Center 3D Card Stage */}
-      <main className="my-4 flex flex-col items-center justify-center">
+      <main className="my-3 flex flex-col items-center justify-center">
         <Card3D
           card={currentCard}
           isFlipped={isFlipped}
           onFlip={onFlipCard}
           currentPlayerName={activePlayer?.name}
           currentPlayerAvatar={activePlayer?.avatar}
+          currentPlayerPhoto={activePlayer?.photoUrl}
+          revealedPlayerName={revealedPlayer?.name}
+          revealedPlayerAvatar={revealedPlayer?.avatar}
+          revealedPlayerPhoto={revealedPlayer?.photoUrl}
           remainingCount={remainingCount}
           totalPoolCount={totalPoolCount}
         />

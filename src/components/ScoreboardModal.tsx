@@ -59,7 +59,15 @@ export const ScoreboardModal: React.FC<ScoreboardModalProps> = ({
                   className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-xl">{p.avatar}</span>
+                    {p.photoUrl ? (
+                      <img
+                        src={p.photoUrl}
+                        alt={p.name}
+                        className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-fuchsia-400/50"
+                      />
+                    ) : (
+                      <span className="text-xl">{p.avatar}</span>
+                    )}
                     <span className="font-bold text-sm text-white truncate">
                       {p.name}
                     </span>

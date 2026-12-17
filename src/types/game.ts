@@ -59,6 +59,7 @@ export interface Player {
   id: string;
   name: string;
   avatar: string;
+  photoUrl?: string;
   completedCount: number;
   drinkCount: number;
   skipCount: number;

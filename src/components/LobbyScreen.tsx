@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
-  UserPlus,
   X,
   Check,
   Play,
@@ -9,14 +8,23 @@ import {
   Users,
   Layers,
   Flame,
+  Dices,
+  Crown,
+  Camera,
 } from 'lucide-react';
-import { DeckId, Difficulty, Player } from '../types/game';
-import { DIFFICULTY_INFO, GAME_DECKS } from '../data/decks';
+import { DeckId, Difficulty, GameDeckMeta, Player } from '../types/game';
+import { DIFFICULTY_INFO } from '../data/decks';
+import { soundFX } from '../utils/sound';
+import { CameraCaptureModal } from './CameraCaptureModal';
 
 interface LobbyScreenProps {
+  visibleDecks: GameDeckMeta[];
+  onSecretToggleDeck8: () => void;
   players: Player[];
-  onAddPlayer: (name: string) => void;
+  onAddPlayer: (name: string, photoUrl?: string) => void;
+  onUpdatePlayerPhoto: (id: string, photoUrl: string) => void;
   onRemovePlayer: (id: string) => void;
+  onShufflePlayersOrder: () => Player | null;
   onAddQuickGroup: () => void;
   onClearPlayers: () => void;
   selectedDecks: DeckId[];
@@ -34,9 +42,13 @@ interface LobbyScreenProps {
 const ALL_DIFFICULTIES: Difficulty[] = ['Easy', 'Medium', 'Hard', 'Extreme'];
 
 export const LobbyScreen: React.FC<LobbyScreenProps> = ({
+  visibleDecks,
+  onSecretToggleDeck8,
   players,
   onAddPlayer,
+  onUpdatePlayerPhoto,
   onRemovePlayer,
+  onShufflePlayersOrder,
   onAddQuickGroup,
   onClearPlayers,
   selectedDecks,
@@ -51,12 +63,98 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   customCardsCount,
 }) => {
   const [nameInput, setNameInput] = useState('');
+  const [isSpinningOrder, setIsSpinningOrder] = useState(false);
+  const [highlightIdx, setHighlightIdx] = useState<number | null>(null);
+  const [pickedFirstBanner, setPickedFirstBanner] = useState<string | null>(null);
+
+  // Trạng thái chụp ảnh khi thêm mới hoặc cập nhật ảnh người chơi đã có
+  const [cameraModalState, setCameraModalState] = useState<{
+    open: boolean;
+    mode: 'NEW' | 'EDIT';
+    pendingName: string;
+    editingPlayerId?: string;
+    existingPhoto?: string;
+  }>({
+    open: false,
+    mode: 'NEW',
+    pendingName: '',
+  });
+
+  const secretTapCount = useRef(0);
+  const secretTapTimer = useRef<number | null>(null);
+
+  const handleSecretTitleTap = () => {
+    secretTapCount.current += 1;
+    if (secretTapTimer.current) {
+      window.clearTimeout(secretTapTimer.current);
+    }
+    if (secretTapCount.current >= 3) {
+      secretTapCount.current = 0;
+      onSecretToggleDeck8();
+      return;
+    }
+    secretTapTimer.current = window.setTimeout(() => {
+      secretTapCount.current = 0;
+    }, 1200);
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nameInput.trim()) return;
-    onAddPlayer(nameInput.trim());
-    setNameInput('');
+    // Mở camera chụp ảnh chân dung trước khi thêm thành viên vào bàn
+    setCameraModalState({
+      open: true,
+      mode: 'NEW',
+      pendingName: nameInput.trim(),
+    });
+  };
+
+  const handleConfirmCameraPhoto = (photoDataUrl: string) => {
+    if (cameraModalState.mode === 'NEW' && cameraModalState.pendingName) {
+      onAddPlayer(cameraModalState.pendingName, photoDataUrl);
+      setNameInput('');
+      setPickedFirstBanner(null);
+    } else if (cameraModalState.mode === 'EDIT' && cameraModalState.editingPlayerId) {
+      onUpdatePlayerPhoto(cameraModalState.editingPlayerId, photoDataUrl);
+    }
+    setCameraModalState({ open: false, mode: 'NEW', pendingName: '' });
+  };
+
+  const handleSkipCameraPhoto = () => {
+    if (cameraModalState.mode === 'NEW' && cameraModalState.pendingName) {
+      onAddPlayer(cameraModalState.pendingName);
+      setNameInput('');
+      setPickedFirstBanner(null);
+    }
+    setCameraModalState({ open: false, mode: 'NEW', pendingName: '' });
+  };
+
+  const handleSpinWhoGoesFirst = () => {
+    if (players.length < 2 || isSpinningOrder) return;
+    setIsSpinningOrder(true);
+    setPickedFirstBanner(null);
+
+    let step = 0;
+    const totalSteps = 10;
+    const interval = window.setInterval(() => {
+      setHighlightIdx(step % players.length);
+      soundFX.playTick();
+      step += 1;
+
+      if (step >= totalSteps) {
+        window.clearInterval(interval);
+        const firstPlayer = onShufflePlayersOrder();
+        setHighlightIdx(0);
+        setIsSpinningOrder(false);
+        soundFX.playSpecialReveal();
+        if (firstPlayer) {
+          setPickedFirstBanner(
+            `${firstPlayer.avatar} ${firstPlayer.name} được chọn mở bát bốc trước!`
+          );
+        }
+        window.setTimeout(() => setHighlightIdx(null), 1500);
+      }
+    }, 95);
   };
 
   return (
@@ -72,7 +170,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           Trang chủ
         </button>
 
-        <h1 className="text-base font-extrabold text-white">Thiết Lập Phòng Chơi</h1>
+        <h1
+          onClick={handleSecretTitleTap}
+          className="text-base font-extrabold text-white select-none cursor-default"
+        >
+          Thiết Lập Phòng Chơi
+        </h1>
 
         <button
           type="button"
@@ -116,46 +219,131 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </div>
 
         <p className="mt-1 text-xs text-white/55">
-          Nhập tên để tự động xoay lượt & tính điểm, hoặc bỏ trống nếu muốn bốc tự do quanh bàn.
+          Nhập tên & chụp nhanh 1 tấm chân dung lầy lội để hiển thị mặt lên từng lá bài khi đến lượt!
         </p>
 
         <form onSubmit={handleAdd} className="mt-3.5 flex gap-2">
           <input
             type="text"
             maxLength={24}
-            placeholder="Nhập tên chiến hữu (VD: Minh, Thảo, Tuấn...)"
+            placeholder="Nhập tên chiến hữu (VD: Minh, Thảo...)"
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             className="flex-1 rounded-2xl border border-white/15 bg-[#1d1238] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-fuchsia-400 focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-fuchsia-600 hover:bg-fuchsia-500 active:scale-95 px-4 py-3 text-sm font-extrabold text-white transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 active:scale-95 px-4 py-3 text-sm font-extrabold text-white shadow-[0_0_18px_rgba(217,70,239,0.35)] transition cursor-pointer shrink-0"
           >
-            <UserPlus className="w-4 h-4" />
-            Thêm
+            <Camera className="w-4 h-4" />
+            <span>Chụp & Thêm</span>
           </button>
         </form>
 
         {players.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            {players.map((p, idx) => (
-              <span
-                key={p.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] pl-3 pr-2 py-1.5 text-xs font-bold text-white"
-              >
-                <span className="text-white/40 text-[10px]">{idx + 1}.</span>
-                <span>{p.avatar}</span>
-                <span>{p.name}</span>
+          <div className="mt-3.5 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {players.map((p, idx) => {
+                const isFirst = idx === 0 && players.length >= 2;
+                const isHighlighted = highlightIdx === idx;
+                return (
+                  <span
+                    key={p.id}
+                    className={`inline-flex items-center gap-1.5 rounded-full border pl-2 pr-2 py-1.5 text-xs font-bold transition-all ${
+                      isHighlighted
+                        ? 'border-amber-300 bg-amber-500/35 text-white scale-105 shadow-[0_0_18px_rgba(251,191,36,0.65)]'
+                        : isFirst
+                        ? 'border-amber-400/50 bg-amber-500/15 text-amber-100'
+                        : 'border-white/15 bg-white/[0.07] text-white'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      title="Chạm để chụp / đổi ảnh chân dung"
+                      onClick={() =>
+                        setCameraModalState({
+                          open: true,
+                          mode: 'EDIT',
+                          pendingName: p.name,
+                          editingPlayerId: p.id,
+                          existingPhoto: p.photoUrl,
+                        })
+                      }
+                      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-fuchsia-400/50 bg-white/10 hover:scale-105 transition cursor-pointer"
+                    >
+                      {p.photoUrl ? (
+                        <img
+                          src={p.photoUrl}
+                          alt={p.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-sm">{p.avatar}</span>
+                      )}
+                    </button>
+                    <span className="text-white/45 text-[10px]">{idx + 1}.</span>
+                    <span>{p.name}</span>
+                    {!p.photoUrl && (
+                      <button
+                        type="button"
+                        title="Chụp ảnh bổ sung"
+                        onClick={() =>
+                          setCameraModalState({
+                            open: true,
+                            mode: 'EDIT',
+                            pendingName: p.name,
+                            editingPlayerId: p.id,
+                          })
+                        }
+                        className="rounded-full bg-fuchsia-500/20 p-1 text-fuchsia-300 hover:bg-fuchsia-500/35 transition cursor-pointer"
+                      >
+                        <Camera className="w-3 h-3" />
+                      </button>
+                    )}
+                    {isFirst && !isSpinningOrder && (
+                      <span className="ml-0.5 inline-flex items-center gap-0.5 rounded-full bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-200">
+                        <Crown className="w-2.5 h-2.5" />
+                        Bốc trước
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRemovePlayer(p.id);
+                        setPickedFirstBanner(null);
+                      }}
+                      className="ml-0.5 rounded-full p-0.5 text-white/50 hover:bg-white/15 hover:text-rose-300 transition cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+
+            {players.length >= 2 && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => onRemovePlayer(p.id)}
-                  className="ml-0.5 rounded-full p-0.5 text-white/50 hover:bg-white/15 hover:text-rose-300 transition cursor-pointer"
+                  disabled={isSpinningOrder}
+                  onClick={handleSpinWhoGoesFirst}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-fuchsia-500/20 hover:from-amber-500/30 hover:to-fuchsia-500/30 active:scale-[0.98] px-4 py-2.5 text-xs font-extrabold text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.18)] transition cursor-pointer disabled:opacity-60"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <Dices className={`w-4 h-4 text-amber-300 ${isSpinningOrder ? 'animate-spin' : ''}`} />
+                  <span>
+                    {isSpinningOrder
+                      ? 'Đang quay chọn người mở bát...'
+                      : 'Trộn thứ tự & Quay ai bốc trước'}
+                  </span>
                 </button>
-              </span>
-            ))}
+
+                {pickedFirstBanner && (
+                  <span className="text-xs font-bold text-emerald-300 animate-card-deal">
+                    🎯 {pickedFirstBanner}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -166,7 +354,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-fuchsia-300" />
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">
-              2. Chọn bộ bài ({selectedDecks.length}/{GAME_DECKS.length})
+              2. Chọn bộ bài ({selectedDecks.filter((id) => visibleDecks.some((d) => d.id === id)).length}/{visibleDecks.length})
             </h2>
           </div>
 
@@ -175,7 +363,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             onClick={onSelectAllDecks}
             className="text-xs font-bold text-fuchsia-300 hover:underline cursor-pointer"
           >
-            Chọn tất cả {GAME_DECKS.length} bộ
+            Chọn tất cả {visibleDecks.length} bộ
           </button>
         </div>
 
@@ -184,7 +372,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </p>
 
         <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {GAME_DECKS.map((deck) => {
+          {visibleDecks.map((deck) => {
             const active = selectedDecks.includes(deck.id);
             return (
               <button
@@ -273,6 +461,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           </button>
         </div>
       </div>
+
+      <CameraCaptureModal
+        isOpen={cameraModalState.open}
+        playerName={cameraModalState.pendingName}
+        initialPhoto={cameraModalState.existingPhoto}
+        onConfirmPhoto={handleConfirmCameraPhoto}
+        onSkipPhoto={cameraModalState.mode === 'NEW' ? handleSkipCameraPhoto : undefined}
+        onClose={() =>
+          setCameraModalState({ open: false, mode: 'NEW', pendingName: '' })
+        }
+      />
     </div>
   );
 };
