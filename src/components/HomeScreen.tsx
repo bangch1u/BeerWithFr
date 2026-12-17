@@ -91,7 +91,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-white/70 leading-relaxed">
           Bộ bài tiệc tùng & bàn nhậu trực tuyến với <strong className="text-white">{totalCardsCount} lá bài</strong> từ{' '}
-          <strong className="text-fuchsia-300">7 chế độ chơi</strong>: Thật hay Thách, Uống hay Thách, Tôi Chưa Từng, King&apos;s Cup & Lá Bài Bí Ẩn.
+          <strong className="text-fuchsia-300">{GAME_DECKS.length} chế độ chơi</strong>: Thật hay Thách, Uống hay Thách, Thả Thính &amp; Skinship, King&apos;s Cup &amp; Lá Bài Bí Ẩn.
         </p>
 
         {/* Primary Action CTAs */}
@@ -102,7 +102,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="group relative flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-orange-500 px-8 py-4 text-base font-black text-white shadow-[0_0_32px_rgba(236,72,153,0.5)] hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
           >
             <Zap className="w-5 h-5 fill-current" />
-            <span>CHƠI NGAY (TRỘN 7 BỘ)</span>
+            <span>CHƠI NGAY (TRỘN {GAME_DECKS.length} BỘ)</span>
           </button>
 
           <button
@@ -116,12 +116,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* 7 Featured Decks Grid */}
+      {/* Featured Decks Grid */}
       <section className="mt-11">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-white">
-              7 Bộ Bài Tiệc Tùng Đỉnh Nhất
+              {GAME_DECKS.length} Bộ Bài Tiệc Tùng Đỉnh Nhất
             </h2>
             <p className="text-xs text-white/55">
               Chạm vào bộ bài bất kỳ để vào bàn bốc ngay chế độ đó

@@ -5,7 +5,8 @@ export type DeckId =
   | 'CRAZY_CHALLENGE'
   | 'MOST_LIKELY'
   | 'KINGS_CUP'
-  | 'MYSTERY_CARD';
+  | 'MYSTERY_CARD'
+  | 'SPICY_FLIRTY';
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Extreme';
 
@@ -14,6 +15,7 @@ export type CardCategory =
   | 'Cá nhân'
   | 'Tình bạn'
   | 'Tình cảm'
+  | 'Skinship'
   | 'Âm nhạc'
   | 'Vận động'
   | 'Tư duy'
@@ -22,7 +24,7 @@ export type CardCategory =
   | 'Bí ẩn'
   | 'Luật Vua';
 
-export type CardSubType = 'TRUTH' | 'DARE' | 'DRINK' | 'RULE' | 'VOTE' | 'SPECIAL';
+export type CardSubType = 'TRUTH' | 'DARE' | 'DRINK' | 'RULE' | 'VOTE' | 'SPECIAL' | 'FLIRT';
 
 export interface GameCard {
   id: string;

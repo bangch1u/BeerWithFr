@@ -5,7 +5,7 @@ const KEYS = {
   CUSTOM_CARDS: 'sip_dare_custom_cards_v1',
   PLAYERS: 'sip_dare_players_v1',
   SOUND: 'sip_dare_sound_v1',
-  PREFS: 'sip_dare_prefs_v1',
+  PREFS: 'sip_dare_prefs_v2',
 };
 
 export interface SavedPrefs {
@@ -93,7 +93,7 @@ export function loadPrefs(): SavedPrefs {
   }
   return {
     selectedDecks: GAME_DECKS.map((d) => d.id),
-    selectedDifficulties: ['Easy', 'Medium', 'Hard'],
+    selectedDifficulties: ['Easy', 'Medium', 'Hard', 'Extreme'],
   };
 }
 

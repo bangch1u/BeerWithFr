@@ -166,7 +166,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-fuchsia-300" />
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">
-              2. Chọn bộ bài ({selectedDecks.length}/7)
+              2. Chọn bộ bài ({selectedDecks.length}/{GAME_DECKS.length})
             </h2>
           </div>
 
@@ -175,7 +175,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             onClick={onSelectAllDecks}
             className="text-xs font-bold text-fuchsia-300 hover:underline cursor-pointer"
           >
-            Chọn tất cả 7 bộ
+            Chọn tất cả {GAME_DECKS.length} bộ
           </button>
         </div>
 

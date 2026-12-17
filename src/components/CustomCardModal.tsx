@@ -12,10 +12,11 @@ interface CustomCardModalProps {
 }
 
 const CATEGORIES: CardCategory[] = [
+  'Skinship',
+  'Tình cảm',
   'Hài hước',
   'Cá nhân',
   'Tình bạn',
-  'Tình cảm',
   'Âm nhạc',
   'Vận động',
   'Tư duy',

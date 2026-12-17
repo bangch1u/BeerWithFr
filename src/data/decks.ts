@@ -92,6 +92,19 @@ export const GAME_DECKS: GameDeckMeta[] = [
     accentText: 'text-rose-300',
     badgeBg: 'bg-rose-500/20 text-rose-200 border-rose-400/40',
   },
+  {
+    id: 'SPICY_FLIRTY',
+    number: '08',
+    name: 'Flirty & Skinship',
+    viName: 'Thả Thính & Táo Bạo',
+    tagline: 'Đẩy thuyền · Nắm tay, xoa đầu, thơm má',
+    description: 'Gia vị tăng nhịp tim cho bàn tiệc: nắm tay, xoa đầu, tựa vai, ghé tai thì thầm, uống giao bôi và thơm má đầy bất ngờ!',
+    emoji: '💘',
+    gradient: 'from-pink-500 via-rose-500 to-red-600',
+    borderGlow: 'shadow-[0_0_28px_rgba(244,114,182,0.45)] border-pink-500/55',
+    accentText: 'text-pink-300',
+    badgeBg: 'bg-pink-500/25 text-pink-200 border-pink-400/45',
+  },
 ];
 
 export const DECK_MAP: Record<string, GameDeckMeta> = Object.fromEntries(
